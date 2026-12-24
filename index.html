@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Fotodrucker</title>
+  <meta name="description" content="Fotos auf dem Instax Mini Link drucken, direkt aus dem Browser und ohne Internet.">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f1ece4">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1f1d1b">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="style.css">
+  <script src="js/app.js" type="module"></script>
+</head>
+<body>
+  <header>
+    <h1>Fotodrucker</h1>
+    <button type="button" id="printer" data-state="off">Drucker verbinden</button>
+  </header>
+
+  <main>
+    <div class="film" id="film">
+      <canvas id="photo" width="600" height="800" tabindex="0" hidden
+        aria-label="Bildausschnitt: ziehen zum Verschieben, zwei Finger zum Zoomen. Tastatur: Pfeiltasten, Plus und Minus."></canvas>
+      <label class="empty" id="empty" for="choose" aria-hidden="true">+</label>
+    </div>
+  </main>
+
+  <p id="message" role="status"></p>
+
+  <div class="tools" id="tools" hidden>
+    <label class="tool">
+      <input type="file" accept="image/*" class="file">
+      Anderes Foto
+    </label>
+    <button type="button" class="tool" id="format">Querformat</button>
+    <button type="button" class="tool" id="turn">Drehen</button>
+    <button type="button" class="tool" id="whole" aria-pressed="false">Ganzes Bild</button>
+  </div>
+
+  <div class="actions">
+    <div class="actions" id="start">
+      <label class="main">
+        <input type="file" accept="image/*" class="file" id="choose">
+        Foto wählen
+      </label>
+      <label class="tool">
+        <input type="file" accept="image/*" capture="environment" class="file">
+        Foto aufnehmen
+      </label>
+    </div>
+    <button type="button" class="main" id="print" hidden>Drucken</button>
+    <button type="button" class="tool" id="cancel" hidden>Abbrechen</button>
+  </div>
+
+  <footer>
+    <span id="offline"></span>
+    <button type="button" id="install" hidden>Installieren</button>
+    <a href="https://krisperapps.de/impressum" target="_blank" rel="noopener">Impressum</a>
+    <a href="https://krisperapps.de/datenschutz#fotodrucker" target="_blank" rel="noopener">Datenschutz</a>
+    <a href="https://krisperapps.de/nutzung" target="_blank" rel="noopener">Nutzung</a>
+    <span id="version"></span>
+  </footer>
+</body>
+</html>

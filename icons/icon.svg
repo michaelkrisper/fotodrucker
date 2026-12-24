@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>Fotodrucker</title>
+  <rect width="512" height="512" rx="112" fill="#c8452c"/>
+  <g transform="translate(256 256) scale(1.18) rotate(-8)">
+    <rect x="-108" y="-172" width="216" height="344" rx="12" fill="#fdfcf9"/>
+    <rect x="-92" y="-144" width="184" height="248" fill="#f2b24c"/>
+    <circle cx="36" cy="-68" r="36" fill="#fdfcf9"/>
+    <path d="M-92 104V34l62-66 58 62 30-30 34 36v68z" fill="#7d2a1b"/>
+  </g>
+</svg>

@@ -1,0 +1,226 @@
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f1ece4, #1f1d1b);
+  --panel: light-dark(#e2dace, #34302c);
+  --text: light-dark(#2b2723, #f3eee7);
+  --muted: light-dark(#665f56, #aba297);
+  --accent: #c8452c;
+  --accent-done: #97301c;
+  --film: #fdfcf9;
+  --ok: light-dark(#2f7d4f, #6cc08b);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0 auto;
+  max-width: 560px;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: calc(env(safe-area-inset-top) + 0.75rem) 1rem calc(env(safe-area-inset-bottom) + 0.5rem);
+}
+
+button,
+label {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  border: 0;
+}
+
+/* Stays in the layout, so that it can be reached with the keyboard. */
+.file {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+:focus-visible,
+label:has(:focus-visible) {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+#printer {
+  padding: 0.55rem 0.9rem;
+  border-radius: 99px;
+  background: var(--panel);
+  font-size: 0.9rem;
+}
+
+#printer::before {
+  content: "";
+  display: inline-block;
+  width: 0.6em;
+  height: 0.6em;
+  margin-right: 0.5em;
+  border-radius: 50%;
+  background: var(--muted);
+}
+
+#printer[data-state="ready"]::before {
+  background: var(--ok);
+}
+
+#printer[data-state="connecting"]::before {
+  animation: pulse 1s infinite alternate;
+}
+
+@keyframes pulse {
+  to {
+    opacity: 0.2;
+  }
+}
+
+main {
+  flex: 1;
+  min-height: 0;
+  container-type: size;
+  display: grid;
+  place-items: center;
+}
+
+/* A real Instax Mini: 54 x 86 mm of film around a 46 x 62 mm picture. */
+.film {
+  width: min(100cqw, 100cqh * 54 / 86);
+  aspect-ratio: 54 / 86;
+  padding: 13% 7.4% 0;
+  border-radius: 6px;
+  background: var(--film);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.25);
+}
+
+.film.landscape {
+  width: min(100cqw, 100cqh * 86 / 54);
+  aspect-ratio: 86 / 54;
+  padding: 4.65% 0 0 8.1%;
+}
+
+.film canvas,
+.film .empty {
+  display: block;
+  width: 100%;
+  aspect-ratio: 46 / 62;
+  touch-action: none;
+  cursor: grab;
+}
+
+.film.landscape canvas {
+  width: 78.4%;
+  aspect-ratio: 62 / 46;
+}
+
+.film .empty {
+  display: grid;
+  place-items: center;
+  background: #d9d3c9;
+  color: #8a8175;
+  font-size: 4rem;
+  font-weight: 200;
+  cursor: pointer;
+}
+
+.film.busy canvas {
+  cursor: default;
+}
+
+#message {
+  margin: 0;
+  min-height: 1.4em;
+  text-align: center;
+  line-height: 1.4;
+}
+
+#message.error {
+  color: light-dark(#a32b14, #ff9d88);
+}
+
+.tools {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.5rem;
+}
+
+.tool,
+.main {
+  display: grid;
+  place-items: center;
+  min-height: 2.9rem;
+  padding: 0.5rem;
+  border-radius: 12px;
+  background: var(--panel);
+  text-align: center;
+}
+
+.tool[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px var(--text);
+}
+
+.actions {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.main {
+  --progress: 0%;
+  min-height: 3.6rem;
+  background: linear-gradient(90deg, var(--accent-done) var(--progress), var(--accent) var(--progress));
+  color: #fff;
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.2rem 0.8rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+footer a {
+  color: inherit;
+}
+
+footer button {
+  padding: 0;
+  background: none;
+  color: inherit;
+  text-decoration: underline;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+footer span:empty {
+  display: none;
+}

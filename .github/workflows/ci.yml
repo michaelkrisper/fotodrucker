@@ -1,0 +1,86 @@
+name: CI
+
+# Tests every push and pull request and then publishes main to krisperapps.de.
+# This repository is public: everything runs on GitHub's runners, never on the
+# own server, where a pull request could bring along foreign code.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    name: Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - run: npm test
+      # Chrome is preinstalled on the runner.
+      - run: npm run test:e2e
+
+  # Tags every tested commit on main with the next patch version (vX.Y.Z).
+  version:
+    name: Version tag
+    needs: [check]
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: version-tag
+      cancel-in-progress: false
+    outputs:
+      version: ${{ steps.tag.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: tag
+        run: python3 .github/scripts/release.py tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  # Publishes to the own server. The key may only write into this app's folder there.
+  server:
+    name: krisperapps.de
+    # Only commits that got a version tag: a re-run of an older run deploys nothing.
+    needs: [check, version]
+    if: needs.version.outputs.version != ''
+    runs-on: ubuntu-latest
+    concurrency:
+      group: server
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - name: Assemble site
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          mkdir _site
+          cp -r index.html style.css sw.js manifest.webmanifest js icons _site/
+          printf "export const VERSION = '%s';\n" "${VERSION#v}" > _site/js/version.js
+          node tools/stamp-sw.mjs _site
+      - name: Upload
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy
+          chmod 600 ~/.ssh/deploy
+          echo 'krisperapps.de ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMchrlhQI1OFJ2cEfQosiydiSPg498c/+Mggebk+zVLO' > ~/.ssh/known_hosts
+          rsync -rtz --delete -e 'ssh -i ~/.ssh/deploy' _site/ deploy@krisperapps.de:./

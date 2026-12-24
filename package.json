@@ -1,0 +1,21 @@
+{
+  "name": "fotodrucker",
+  "description": "Print photos on an Instax Mini Link from the browser, offline, over Web Bluetooth",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/michaelkrisper/fotodrucker.git"
+  },
+  "bugs": "https://github.com/michaelkrisper/fotodrucker/issues",
+  "author": "Michael Krisper",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "serve": "python3 -m http.server 8080",
+    "test": "node --test tests/*.test.mjs",
+    "test:e2e": "node tests/browser-check.mjs"
+  }
+}
